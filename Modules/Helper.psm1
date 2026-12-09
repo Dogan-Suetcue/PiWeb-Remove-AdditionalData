@@ -77,7 +77,7 @@ function New-CustomObject {
         $FileCount,
 
         [Parameter(Mandatory)]
-        [int]
+        [long]
         $FileSize,
 
         [Parameter(Mandatory)]
@@ -112,7 +112,7 @@ function Update-Dictionary
         $FileName,
 
         [Parameter(Mandatory)]
-        [int]
+        [long]
         $FileSize,
 
         [Parameter(Mandatory)]
@@ -155,7 +155,7 @@ function Write-Summary
         $TotalFileCount,
 
         [Parameter(Mandatory)]
-        [double]
+        [long]
         $TotalFileSize,
 
         [Parameter(Mandatory)]

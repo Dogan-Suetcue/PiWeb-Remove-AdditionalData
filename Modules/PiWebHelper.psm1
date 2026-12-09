@@ -109,7 +109,9 @@ function Invoke-PiWeApiRequest
         return Invoke-RestMethod -Uri $Url -AllowUnencryptedAuthentication -Credential $Credential -Authentication Basic -Method $HttpMethod.ToString()
     }
 
-    return Invoke-RestMethod -Uri $Url -Method $HttpMethod.ToString()
+    $response = Invoke-RestMethod -Uri $Url -Method $HttpMethod.ToString()
+
+    return $response
 }
 
 function Select-PartPath

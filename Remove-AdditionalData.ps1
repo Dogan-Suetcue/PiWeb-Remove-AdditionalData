@@ -1,3 +1,14 @@
+param(
+    [string]$BaseURL,
+    [string[]]$Entity,
+    [string[]]$Exclude,
+    [int]$RelativeDaysStart,
+    [int]$RelativeDaysEnd,
+    [int]$RelativeDaysStep,
+    [int]$DetailedReport,
+    [string]$LogFilePath
+)
+
 enum HttpMethod
 {
     Get
@@ -239,31 +250,78 @@ function Remove-AdditionalData
     Write-Summary @params
 }
 
+function Show-EffectiveParameters
+{
+    param(
+        [hashtable]$Parameters
+    )
+
+    Write-Host "`nEffective parameters:" -ForegroundColor Cyan
+
+    $Parameters.GetEnumerator() | Sort-Object Key | Format-Table -Property @{
+        Label = 'Parameter'
+        Expression = { $_.Key }
+    }, @{
+        Label = 'Value'
+        Expression = {
+            if ($_.Value -is [array]) {
+                $_.Value -join ', '
+            }
+            else {
+                $_.Value
+            }
+        }
+    } -AutoSize | Out-Host
+}
+
 function Invoke-Main
 {
+    param(
+        [hashtable]$ScriptParameters
+    )
+
     Import-Module -Name @('.\Modules\Common.psm1', '.\Modules\PiWebHelper.psm1', '.\Modules\Helper.psm1') -ErrorAction Stop
 
     Test-PSVersion
 
-    $userInput = Read-Host -Prompt 'Please type (y)es to run the script with the default parameters, or any other key to define the parameters yourself.'
-    if ($userInput -eq 'y' -or $userInput -eq 'yes')
-    {
-        $params = @{
-            BaseUrl = 'http://localhost:8080'
-            Entity = @('value')
-            Exclude = @()
-            RelativeDaysStart = 365
-            RelativeDaysEnd = 14
-            RelativeDaysStep = 30
-            DetailedReport = 0
-            LogFilePath = '.\PiWebAdditionalDataDeletionLog.txt'
-        }
-        Remove-AdditionalData @params
+    # Default parameters
+    $params = @{
+        BaseUrl = 'https://localhost:8085'
+        Entity = @('value')
+        Exclude = @()
+        RelativeDaysStart = 365
+        RelativeDaysEnd = 14
+        RelativeDaysStep = 30
+        DetailedReport = 0
+        LogFilePath = '.\PiWebAdditionalDataDeletionLog.txt'
     }
-    else 
+
+    # Override defaults with explicitly supplied script parameters
+    foreach ($key in $ScriptParameters.Keys)
     {
-        Remove-AdditionalData   
+        $params[$key] = $ScriptParameters[$key]
     }
+
+    # Display effective parameters
+    Write-Host "`n========================================" -ForegroundColor Cyan
+    Write-Host " PiWeb Additional Data Deletion" -ForegroundColor Cyan
+    Write-Host "========================================" -ForegroundColor Cyan
+
+    Show-EffectiveParameters -Parameters $params    
+
+    # Require explicit confirmation
+    Write-Host "`nWARNING: This operation will permanently delete additional data!" -ForegroundColor Yellow
+
+    $confirmation = Read-Host "`nDo you want to continue? Type 'yes' to confirm"
+
+    if ($confirmation -ne 'yes')
+    {
+        Write-Host "`nOperation cancelled by user." -ForegroundColor Yellow
+        return
+    }
+
+    # Execute deletion
+    Remove-AdditionalData @params
 }
 
-Invoke-Main
+Invoke-Main -ScriptParameters $PSBoundParameters

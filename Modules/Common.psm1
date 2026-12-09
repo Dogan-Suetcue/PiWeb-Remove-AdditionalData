@@ -120,7 +120,7 @@ function Convert-FileSize
     param
     (
         [Parameter(Mandatory)]
-        [int]
+        [long]
         $FileSizeInBytes
     )
 
